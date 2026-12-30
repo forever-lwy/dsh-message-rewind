@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { composeEntries, loadOverlayPatches } from '@deepseek-ai/dsh-app-boot'
-import { SlotCore } from '@deepseek-ai/dsh-client-ui-slots'
+import { SlotCore } from './slots.mjs'
 import { officialRenderer } from '../lib/client/renderers.js'
 
 const require = createRequire(import.meta.url)
@@ -16,14 +16,14 @@ function officialLayers() {
   return ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'].flatMap(name => {
     const path = require.resolve(name + '/package.json')
     const pkg = JSON.parse(readFileSync(path, 'utf8'))
-    assert.equal(pkg.version, '0.2.2-rc.3')
+    assert.equal(pkg.version, '0.4.0-rc.2')
     return [].concat(pkg.dsh.bundle.patch).map(patch => loadOverlayPatches('message-rewind-test', resolve(dirname(path), patch)))
   })
 }
 
-test('manifest declares the bundle patch, both entries, and no dsh version gate', () => {
+test('manifest declares the bundle patch, both entries, and the minimum DSH version', () => {
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
-  assert.equal(manifest.engines.dsh, '*', 'never gate on the dsh version')
+  assert.equal(manifest.engines.dsh, '>=0.4.0-rc.2')
   assert.equal(manifest.exports['./client'], './lib/client.js')
   assert.equal(manifest.dsh.client.platform, 'web')
   for (const peer of Object.keys(manifest.peerDependencies).filter(name => name.startsWith('@deepseek-ai/dsh-'))) {

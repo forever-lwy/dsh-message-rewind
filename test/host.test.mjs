@@ -1,7 +1,10 @@
+import { createSession } from './session-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Context } from '@deepseek-ai/cordis'
-import { SessionStore, SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
+import { SessionStore } from '@deepseek-ai/dsh-session-store'
+import { PersistedSessionDataService } from '@deepseek-ai/dsh-session-data-persisted'
 import { LlmRuntime, createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import * as Plugin from '../lib/index.js'
 
@@ -25,9 +28,10 @@ async function setup(config = {}) {
   const agents = new Map()
   ctx.provide('agents', { get: id => agents.get(id) })
   await ctx.plugin(LlmRuntime)
+  await ctx.plugin(PersistedSessionDataService)
   await ctx.plugin(SessionStore)
   await ctx.plugin(Plugin, config)
-  const session = ctx.sessions.create(SessionId('s1'), { meta: { cwd: '/work' } })
+  const session = await createSession(ctx, SessionId('s1'), { meta: { cwd: '/work' } })
   const agent = {
     id: 's1', session, status: 'idle', sent: [], cancels: 0,
     cancel() { this.cancels++; this.status = 'idle' },
