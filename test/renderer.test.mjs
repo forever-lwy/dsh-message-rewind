@@ -26,12 +26,13 @@ const modules = {
   'react-dom/client': await import('react-dom/client'),
   zod: await import('zod'),
   '@deepseek-ai/cordis': await import('@deepseek-ai/cordis'),
-  '@deepseek-ai/dsh-client-ui-slots': await import('@deepseek-ai/dsh-client-ui-slots'),
+  '@deepseek-ai/dsh-client-ui-slots': (await import('./slots.mjs')).default,
   '@deepseek-ai/dsh-client-ui-primitives': {},
 }
 const cordis = modules['@deepseek-ai/cordis']
 const loaded = {}
 w.__ModuleLoader__ = { load: ({ id, factory }) => { loaded[id] = factory(name => {
+  name = name.replace(/\/client$/, '') in modules ? name.replace(/\/client$/, '') : name
   if (!(name in modules)) throw new Error(`unexpected require ${name} from ${id}`)
   return modules[name]
 }) } }
@@ -54,6 +55,7 @@ function observable(initial) {
 const NODE = 'conversation.chat.node'
 const BEFORE = 'conversation.chat.user.before'
 const ctx = new cordis.Context()
+ctx.provide('modules', { activeRecords: () => [], subscribeModules: () => () => {} })
 await ctx.plugin(renderer)
 const dictionaries = { chat: { copy: '复制' }, live: { from: '来自 ' } }
 const bind = ns => key => dictionaries[ns]?.[key] ?? `${ns}:${key}`

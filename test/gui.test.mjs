@@ -24,6 +24,7 @@ const modules = {
   },
 }
 window.__ModuleLoader__ = { load: ({ id, factory }) => { assert.equal(id, '@forever-lwy/dsh-message-rewind'); client = factory(name => {
+  name = name.replace(/\/client$/, '') in modules ? name.replace(/\/client$/, '') : name
   if (!(name in modules)) throw new Error(`unexpected require ${name}`)
   return modules[name]
 }) } }
